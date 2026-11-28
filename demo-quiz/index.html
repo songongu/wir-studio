@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz: jaki prezent z piernika? — Pierniczek &amp; Co.</title>
+<style>
+  :root{--brand:#e8b23a;--ink:#1b2a5a}
+  html,body{margin:0;min-height:100%;font-family:Georgia,'Times New Roman',serif;color:#fff6d8;background:#0b1a4a}
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  main{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+  .card{width:min(94vw,600px);padding:30px 32px;border-radius:20px;background:rgba(12,26,72,.9);border:2px solid var(--brand);box-shadow:0 0 50px rgba(232,178,58,.3)}
+  .brand{font-size:13px;letter-spacing:.25em;text-transform:uppercase;opacity:.75}
+  h1{color:var(--brand);font-size:clamp(26px,5vw,38px);margin:.2em 0 .3em;text-shadow:0 3px 0 #5a3a08}
+  h2{font-size:clamp(21px,4vw,27px);margin:.3em 0 .8em}
+  .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 18px}
+  .bar i{display:block;height:100%;background:var(--brand);transition:width .35s}
+  .ans{display:block;width:100%;text-align:left;font:inherit;font-size:18px;color:#fff6d8;background:rgba(255,255,255,.06);border:2px solid rgba(232,178,58,.35);border-radius:14px;padding:13px 16px;margin:9px 0;cursor:pointer;transition:.15s}
+  .ans:hover,.ans:focus{border-color:var(--brand);background:rgba(232,178,58,.14);outline:none;transform:translateX(4px)}
+  .ans b{display:inline-block;width:26px;color:var(--brand)}
+  .btn{font:inherit;font-size:18px;font-weight:bold;padding:12px 26px;border:0;border-radius:40px;background:var(--brand);color:#2a1a02;cursor:pointer;box-shadow:0 4px 0 #8a5c10;margin:6px 4px}
+  .btn.sec{background:transparent;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+  .prod{display:flex;gap:18px;align-items:center;margin:10px 0 16px}
+  .prod .emo{font-size:64px;line-height:1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
+  .price{color:var(--brand);font-size:22px;font-weight:bold}
+  .code{font-family:monospace;font-size:24px;letter-spacing:.12em;padding:6px 14px;border:2px dashed var(--brand);border-radius:8px;color:var(--brand)}
+  form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  input[type=email]{flex:1;min-width:200px;font:inherit;font-size:17px;padding:11px 14px;border-radius:30px;border:2px solid var(--brand);background:#0b1a4a;color:#fff6d8}
+  label.rodo{font-size:12px;opacity:.75;display:flex;gap:6px;align-items:flex-start;width:100%}
+  .small{font-size:12px;opacity:.6;margin-top:14px}
+  .fade{animation:f .35s ease}
+  @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main><div class="card" id="card"></div></main>
+
+<script>
+// ====== KONFIGURACJA — pytania, produkty i kod do podmiany pod klienta ======
+const CFG = {
+  brand: 'Pierniczek & Co.',
+  title: 'Jaki piernikowy prezent pasuje do Twojej bliskiej osoby?',
+  intro: '5 krótkich pytań, 30 sekund — a na końcu dobrany prezent i kod rabatowy.',
+  code: 'QUIZ10', codeTxt: '−10% na dobrany prezent',
+  webhook: null, // np. adres Make/n8n/Google Sheets — tam trafią zapisy e-mail
+  results: {
+    klasyk: { emo: '🍪', name: 'Zestaw Klasyczny „Gwiaździsta Noc”', price: '69 zł', desc: '24 ręcznie lukrowane pierniki w puszce z motywem nocnego nieba. Pewniak dla każdego, kto kocha tradycję.' },
+    imie:   { emo: '✍️', name: 'Pierniki z imieniem', price: '89 zł', desc: 'Personalizowane pierniki z imieniem i krótką dedykacją. Prezent, który mówi: „pomyślałem właśnie o Tobie”.' },
+    domek:  { emo: '🏠', name: 'Domek z piernika DIY', price: '119 zł', desc: 'Zestaw do samodzielnego złożenia i dekorowania. Idealny na wspólny wieczór — z dziećmi albo przy grzańcu.' },
+    adwent: { emo: '📅', name: 'Kalendarz adwentowy', price: '99 zł', desc: '24 okienka, 24 różne smaki. Dla tych, którzy lubią niespodzianki codziennie, a nie raz w roku.' },
+  },
+  questions: [
+    { q: 'Dla kogo szukasz prezentu?', a: [['Dla rodzica / dziadka', 'klasyk'], ['Dla partnera / partnerki', 'imie'], ['Dla rodziny z dziećmi', 'domek'], ['Dla przyjaciela / kolegi z pracy', 'adwent']] },
+    { q: 'Jak ta osoba spędza grudniowe wieczory?', a: [['Przy herbacie i dobrej książce', 'klasyk'], ['Na randkach i spotkaniach', 'imie'], ['Na wspólnym robieniu czegoś', 'domek'], ['Odlicza dni do świąt', 'adwent']] },
+    { q: 'Co bardziej ją ucieszy?', a: [['Sprawdzony smak', 'klasyk'], ['Coś tylko dla niej', 'imie'], ['Wspólna zabawa', 'domek'], ['Ciągłe niespodzianki', 'adwent']] },
+    { q: 'Kiedy chcesz wręczyć prezent?', a: [['W Wigilię', 'klasyk'], ['Kiedy tylko się da!', 'imie'], ['W weekend przed świętami', 'domek'], ['Jak najszybciej — 1 grudnia', 'adwent']] },
+    { q: 'Ile chcesz wydać?', a: [['Do 70 zł', 'klasyk'], ['Do 90 zł', 'imie'], ['Ponad 100 zł', 'domek'], ['Około 100 zł', 'adwent']] },
+  ],
+};
+// ===========================================================================
+
+const card = document.getElementById('card');
+let step = -1, score = {};
+
+const PREVIEW = location.hash.startsWith('#test');
+function render(html) { card.innerHTML = html; if (PREVIEW) return; card.classList.remove('fade'); void card.offsetWidth; card.classList.add('fade'); }
+
+function intro() {
+  step = -1; score = {};
+  render(`<div class="brand">${CFG.brand}</div><h1>${CFG.title}</h1><p>${CFG.intro}</p>
+    <button class="btn" id="go">Zaczynamy ▶</button>
+    <div class="small">Odpowiadaj myszką, palcem albo klawiszami 1–4.</div>`);
+  document.getElementById('go').onclick = next; document.getElementById('go').focus();
+}
+
+function next() {
+  step++;
+  if (step >= CFG.questions.length) return result();
+  const Q = CFG.questions[step];
+  render(`<div class="brand">Pytanie ${step + 1} z ${CFG.questions.length}</div>
+    <div class="bar"><i style="width:${step / CFG.questions.length * 100}%"></i></div>
+    <h2>${Q.q}</h2>` + Q.a.map((a, i) => `<button class="ans" data-i="${i}"><b>${i + 1}</b>${a[0]}</button>`).join(''));
+  card.querySelectorAll('.ans').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  requestAnimationFrame(() => card.querySelector('.bar i').style.width = (step + 1) / CFG.questions.length * 100 + '%');
+}
+
+function answer(i) {
+  const k = CFG.questions[step].a[i][1];
+  score[k] = (score[k] || 0) + 1 + (step === 0 ? .5 : 0); // pierwsze pytanie rozstrzyga remisy
+  next();
+}
+
+function result() {
+  const k = Object.keys(score).sort((a, b) => score[b] - score[a])[0] || 'klasyk', R = CFG.results[k];
+  render(`<div class="brand">Twój wynik</div><h1>Idealny prezent:</h1>
+    <div class="prod"><div class="emo">${R.emo}</div><div><h2 style="margin:0 0 .3em">${R.name}</h2><span class="price">${R.price}</span></div></div>
+    <p>${R.desc}</p>
+    <p>Twój kod: <span class="code">${CFG.code}</span> — ${CFG.codeTxt}</p>
+    <form id="f"><input type="email" required placeholder="Twój e-mail — wyślemy kod i przypomnienie">
+      <button class="btn" type="submit">Wyślij mi</button>
+      <label class="rodo"><input type="checkbox" required> Zgadzam się na otrzymanie wiadomości z kodem rabatowym od ${CFG.brand}.</label></form>
+    <p><button class="btn sec" id="again">Rozwiąż jeszcze raz</button></p>
+    <div class="small">Demo — w wersji produkcyjnej zapis trafia do CRM / newslettera / arkusza klienta.</div>`);
+  document.getElementById('again').onclick = intro;
+  document.getElementById('f').onsubmit = e => {
+    e.preventDefault();
+    const email = e.target.querySelector('input[type=email]').value;
+    if (CFG.webhook) fetch(CFG.webhook, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, result: k, at: new Date().toISOString() }) }).catch(() => {});
+    e.target.outerHTML = '<p class="fade"><b>Dziękujemy! 🎄</b> Kod jest już w drodze na Twoją skrzynkę.</p>';
+  };
+}
+
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (step >= 0 && step < CFG.questions.length && /^[1-4]$/.test(e.key)) answer(+e.key - 1);
+  else if (step < 0 && e.key === 'Enter') { e.preventDefault(); next(); }
+});
+
+// ---------- tło: pędzel Van Gogha ----------
+const cv = document.getElementById('bg');
+function paint() {
+  const W = cv.width = innerWidth, H = cv.height = innerHeight, g = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+  g.fillStyle = '#10265f'; g.fillRect(0, 0, W, H);
+  const vort = Array.from({ length: 5 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.1, .22) * Math.max(W, H), s: Math.random() < .5 ? 1 : -1 }));
+  const field = (x, y) => { let vx = 1, vy = Math.sin(x * .004) * .4; for (const v of vort) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy) + 1, w = Math.exp(-d / v.r) * 3; vx += -dy / d * w * v.s; vy += dx / d * w * v.s; } return Math.atan2(vy, vx); };
+  const pal = ['#1b3a8c', '#2d5bb5', '#3f74c9', '#162e74', '#5d8fd6', '#e8b23a', '#0f2463'];
+  g.lineCap = 'round';
+  for (let i = 0; i < W * H / 60; i++) {
+    let x = Math.random() * W, y = Math.random() * H; const c = pal[(Math.random() * (Math.random() < .04 ? 7 : 5)) | 0];
+    g.strokeStyle = c; g.globalAlpha = rnd(.3, .8); g.lineWidth = rnd(1.5, 4); g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { const a = field(x, y), l = rnd(3, 6); x += Math.cos(a) * l; y += Math.sin(a) * l; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 7; i++) { const x = Math.random() * W, y = Math.random() * H, r = rnd(4, 8);
+    for (let k = 5; k > 0; k--) { g.globalAlpha = .15; g.strokeStyle = '#f6d860'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * (1 + k * .7), 0, 7); g.stroke(); }
+    g.globalAlpha = .9; g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+}
+addEventListener('resize', paint); paint();
+
+if (location.hash === '#test-result') { intro(); [0, 1, 0, 2, 0].forEach(i => { if (step < 0) next(); answer(i); }); }
+else intro();
+</script>
+</body>
+</html>

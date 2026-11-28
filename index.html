@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wir Studio — minigry, quizy i strony dla marek</title>
+<meta name="description" content="Interaktywne minigry, quizy i landing page'e dla marek. Działają w przeglądarce i na telefonie, gotowe w kilka dni.">
+<style>
+  :root{--brand:#e8b23a;--bg:#0b1a4a;--card:rgba(12,26,72,.88);--txt:#fff6d8}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--txt);background:var(--bg);line-height:1.55}
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 22px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+  nav .logo{font-weight:bold;color:var(--brand);font-size:20px}
+  nav a{color:var(--txt);text-decoration:none;margin-left:20px;font-size:15px;opacity:.85}
+  nav a:hover{color:var(--brand)}
+  header{padding:70px 0 60px}
+  h1{font-size:clamp(34px,6vw,62px);line-height:1.1;margin:0 0 18px;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+  h1 em{color:var(--brand);font-style:normal}
+  .lead{font-size:clamp(18px,2.4vw,22px);max-width:680px;opacity:.92}
+  .btn{display:inline-block;font:inherit;font-size:18px;font-weight:bold;padding:13px 28px;border-radius:40px;background:var(--brand);color:#2a1a02;text-decoration:none;box-shadow:0 4px 0 #8a5c10;margin:18px 10px 0 0}
+  .btn.sec{background:transparent;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+  section{padding:50px 0}
+  h2{font-size:clamp(27px,4vw,40px);margin:0 0 8px;color:var(--brand)}
+  .sub{opacity:.8;margin:0 0 28px;font-size:18px}
+  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .card{background:var(--card);border:1px solid rgba(232,178,58,.35);border-radius:18px;padding:24px;backdrop-filter:blur(3px)}
+  .card h3{margin:0 0 8px;font-size:22px}
+  .demo{padding:0;overflow:hidden}
+  .demo .frame{position:relative;aspect-ratio:16/10;background:#000}
+  .demo iframe{position:absolute;inset:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;border:0;pointer-events:none}
+  .demo .body{padding:20px 24px 24px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .tags span{font-size:13px;padding:3px 10px;border-radius:20px;background:rgba(232,178,58,.15);color:var(--brand)}
+  .price{font-size:30px;color:var(--brand);font-weight:bold;margin:6px 0}
+  .price small{font-size:15px;opacity:.75;font-weight:normal}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  .steps{counter-reset:s}
+  .steps .card{position:relative;padding-top:52px}
+  .steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:16px;left:24px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#2a1a02;font-weight:bold;display:flex;align-items:center;justify-content:center}
+  details{background:var(--card);border-radius:14px;padding:16px 20px;margin:10px 0;border:1px solid rgba(232,178,58,.25)}
+  summary{cursor:pointer;font-size:18px;font-weight:bold}
+  .contact{text-align:center}
+  footer{text-align:center;opacity:.55;font-size:13px;padding:30px 0 40px}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="wrap">
+  <nav><span class="logo">✦ Wir Studio</span>
+    <span><a href="#demo">Realizacje</a><a href="#oferta">Oferta</a><a href="#faq">FAQ</a><a href="#kontakt">Kontakt</a></span></nav>
+
+  <header>
+    <h1>Gry i quizy, które <em>sprzedają</em> Twoje produkty</h1>
+    <p class="lead">Robię minigry reklamowe, quizy produktowe i landing page'e na kampanie. Klient bawi się Twoją marką, zostawia e-mail i dostaje kod rabatowy. Działa na stronie, na Instagramie (link w bio) i na telefonie, bez instalowania czegokolwiek.</p>
+    <a class="btn" href="#demo">Zagraj w demo ▶</a><a class="btn sec" href="#kontakt">Zapytaj o termin</a>
+  </header>
+
+  <section id="demo">
+    <h2>Zagraj, zanim zamówisz</h2>
+    <p class="sub">Wszystkie dema zrobiłem dla fikcyjnych marek. W Twojej wersji podmieniam logo, produkty, kolory, teksty i kody.</p>
+    <div class="grid">
+      <div class="card demo">
+        <div class="frame"><iframe src="demo-swieta/index.html#test" loading="lazy" title="Podgląd gry"></iframe></div>
+        <div class="body"><h3>🛷 Gwiezdne Sanki — gra świąteczna</h3>
+          <p>Zręcznościówka na 45 sekund. Łapiesz prezenty i produkty marki, a im lepszy wynik, tym większy rabat. Gracze grają wiele razy, żeby pobić rekord.</p>
+          <div class="tags"><span>kody rabatowe</span><span>telefon + komputer</span><span>dźwięk</span><span>rekordy</span></div>
+          <a class="btn" href="demo-swieta/index.html" target="_blank">Zagraj ▶</a></div>
+      </div>
+      <div class="card demo">
+        <div class="frame"><iframe src="demo-quiz/index.html#test-result" loading="lazy" title="Podgląd quizu"></iframe></div>
+        <div class="body"><h3>🎁 Quiz „Jaki prezent?”</h3>
+          <p>Pięć pytań dobiera produkt z Twojej oferty. Na końcu klient dostaje kod i zostawia e-mail, który od razu trafia do Twojego newslettera albo arkusza.</p>
+          <div class="tags"><span>zbieranie leadów</span><span>rekomendacja produktu</span><span>integracja z arkuszem / CRM</span></div>
+          <a class="btn" href="demo-quiz/index.html" target="_blank">Rozwiąż ▶</a></div>
+      </div>
+      <div class="card demo">
+        <div class="frame"><iframe src="demo-walentynki/index.html#test-mid" loading="lazy" title="Podgląd gry walentynkowej"></iframe></div>
+        <div class="body"><h3>💘 Para Idealna — memory na Walentynki</h3>
+          <p>Gracz szuka par wśród produktów marki, a im mniej ruchów, tym większy rabat. Na koniec tworzy własną walentynkę z logo marki i wysyła ją dalej, więc marka dostaje darmowy zasięg.</p>
+          <div class="tags"><span>kartka do pobrania i udostępnienia</span><span>kody rabatowe</span><span>telefon + komputer</span></div>
+          <a class="btn" href="demo-walentynki/index.html" target="_blank">Zagraj ▶</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="oferta">
+    <h2>Oferta i ceny</h2>
+    <p class="sub">Ceny są stałe i znasz je z góry. Rozliczenie przez Useme (faktura VAT dla firm).</p>
+    <div class="grid">
+      <div class="card"><h3>Quiz produktowy</h3><div class="price">od 600 zł <small>/ 3–5 dni</small></div>
+        <ul><li>do 8 pytań, do 6 wyników-produktów</li><li>Twoje kolory, logo i teksty</li><li>zapis e-maili do arkusza Google, Mailchimpa lub CRM</li><li>2 rundy poprawek</li></ul></div>
+      <div class="card" style="border-color:var(--brand)"><h3>Minigra reklamowa ⭐</h3><div class="price">od 1200 zł <small>/ 5–10 dni</small></div>
+        <ul><li>gra na bazie demo albo nowy pomysł</li><li>Twoje produkty jako elementy gry</li><li>kody rabatowe, rekordy, udostępnianie</li><li>działa na telefonie i w przeglądarce</li><li>3 rundy poprawek</li></ul></div>
+      <div class="card"><h3>Landing page kampanii</h3><div class="price">od 800 zł <small>/ 3–7 dni</small></div>
+        <ul><li>strona pod promocję, konkurs albo produkt</li><li>szybka, responsywna, z formularzem</li><li>możliwość osadzenia gry lub quizu</li><li>pomoc z publikacją</li></ul></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Jak to wygląda</h2>
+    <div class="grid steps">
+      <div class="card"><h3>Krótka rozmowa</h3>Mówisz, co sprzedajesz i jaki masz cel: sprzedaż, e-maile albo zasięg. Odpowiadam z wyceną w 24 h.</div>
+      <div class="card"><h3>Pierwsza wersja</h3>W 2–4 dni dostajesz link do działającej wersji i od razu możesz w nią zagrać.</div>
+      <div class="card"><h3>Poprawki i start</h3>Nanoszę uwagi, publikuję u Ciebie albo na moim serwerze i przekazuję pliki.</div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Pytania</h2>
+    <details><summary>Czy to zadziała na moim sklepie (Shopify, WooCommerce, Shoper)?</summary><p>Tak. Gra to jeden plik, który można osadzić na dowolnej stronie albo podlinkować, np. z bio na Instagramie.</p></details>
+    <details><summary>Czy klienci nie będą oszukiwać, żeby dostać większy rabat?</summary><p>W wersji podstawowej kody są stałe, tak jak w zwykłej promocji. Na życzenie dodaję jednorazowe kody i limit gier na osobę.</p></details>
+    <details><summary>Czy mogę używać gry przez cały rok?</summary><p>Tak, gra jest Twoja. Na kolejne okazje (Walentynki, Black Friday, wakacje) mogę zrobić wersję sezonową taniej.</p></details>
+    <details><summary>Co z RODO przy zbieraniu e-maili?</summary><p>Formularz ma zgodę marketingową i link do Twojej polityki prywatności. Dane trafiają tylko do Twojego systemu.</p></details>
+  </section>
+
+  <section id="kontakt" class="contact">
+    <h2>Masz kampanię na święta albo Walentynki?</h2>
+    <p class="sub">Grudniowe terminy szybko się kończą. Napisz, co sprzedajesz, a odeślę pomysł na grę i wycenę.</p>
+    <a class="btn" href="mailto:gronowiczbartosz23@gmail.com">✉ gronowiczbartosz23@gmail.com</a>
+  </section>
+  <footer>© Wir Studio · Szczecin · Wszystko w tym portfolio, łącznie z tłem, jest rysowane kodem. Marka w demach jest fikcyjna.</footer>
+</div>
+
+<script>
+const cv = document.getElementById('bg');
+function paint() {
+  const W = cv.width = innerWidth, H = cv.height = innerHeight, g = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
+  g.fillStyle = '#0d1f55'; g.fillRect(0, 0, W, H);
+  const vort = Array.from({ length: 5 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.1, .22) * Math.max(W, H), s: Math.random() < .5 ? 1 : -1 }));
+  const field = (x, y) => { let vx = 1, vy = Math.sin(x * .004) * .4; for (const v of vort) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy) + 1, w = Math.exp(-d / v.r) * 3; vx += -dy / d * w * v.s; vy += dx / d * w * v.s; } return Math.atan2(vy, vx); };
+  const pal = ['#1b3a8c', '#2d5bb5', '#3f74c9', '#162e74', '#0f2463', '#e8b23a'];
+  g.lineCap = 'round';
+  for (let i = 0; i < W * H / 65; i++) {
+    let x = Math.random() * W, y = Math.random() * H;
+    g.strokeStyle = pal[(Math.random() * (Math.random() < .03 ? 6 : 5)) | 0]; g.globalAlpha = rnd(.25, .7); g.lineWidth = rnd(1.5, 4);
+    g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 4; k++) { const a = field(x, y), l = rnd(3, 6); x += Math.cos(a) * l; y += Math.sin(a) * l; g.lineTo(x, y); }
+    g.stroke();
+  }
+  for (let i = 0; i < 8; i++) { const x = Math.random() * W, y = Math.random() * H, r = rnd(3, 7);
+    for (let k = 5; k > 0; k--) { g.globalAlpha = .13; g.strokeStyle = '#f6d860'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * (1 + k * .7), 0, 7); g.stroke(); }
+    g.globalAlpha = .85; g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+}
+let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 200); }); paint();
+</script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Para Idealna — walentynkowa gra Czekoladowni Migdał</title>
+<style>
+  :root{--brand:#c2185b;--gold:#e8b23a;--cream:#fbf3e4;--ink:#3b2a20}
+  html,body{margin:0;height:100%;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:var(--ink);background:#5aa6ad;user-select:none}
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+  #app{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh}
+  header{text-align:center;color:#fff;text-shadow:0 2px 6px rgba(30,60,70,.6)}
+  header .brand{font-size:clamp(11px,1.6vh,14px);letter-spacing:.25em;text-transform:uppercase}
+  header h1{margin:.1em 0;font-size:clamp(24px,4.6vh,42px);color:#fff}
+  header h1 span{color:#ffd3e3}
+  .hud{display:flex;gap:10px;justify-content:center}
+  .hud div{background:rgba(251,243,228,.92);color:var(--ink);border-radius:20px;padding:5px 14px;font-size:clamp(13px,2vh,17px);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .hud b{color:var(--brand)}
+  #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vh;width:min(94vw,52vh)}
+  .card{aspect-ratio:3/4;perspective:700px;cursor:pointer;border-radius:12px;outline:none}
+  .card .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.4,1.4,.6,1);transform-style:preserve-3d}
+  .card.open .in,.card.done .in{transform:rotateY(180deg)}
+  .f{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;background-size:cover;box-shadow:0 3px 10px rgba(20,50,60,.35)}
+  .front{transform:rotateY(180deg)}
+  .card.cur .f{box-shadow:0 0 0 4px var(--gold),0 3px 14px rgba(0,0,0,.35)}
+  .card.done .front{box-shadow:0 0 0 3px #fff,0 0 18px 4px rgba(255,170,200,.9)}
+  .card.done{animation:pop .5s}
+  @keyframes pop{50%{transform:scale(1.08)}}
+  .card.shake{animation:sh .35s}
+  @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .hint{color:#fff;font-size:clamp(11px,1.7vh,14px);opacity:.9;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  kbd{background:var(--cream);color:var(--ink);border-radius:4px;padding:0 5px}
+  .ov{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(40,80,90,.45);backdrop-filter:blur(3px)}
+  .box{width:min(92vw,500px);max-height:92vh;overflow:auto;background:var(--cream);border-radius:20px;padding:26px 28px;text-align:center;box-shadow:0 10px 50px rgba(0,0,0,.35);border:3px solid #fff}
+  .box h2{color:var(--brand);font-size:clamp(26px,5vw,36px);margin:.1em 0 .3em}
+  .box p{margin:.5em 0;line-height:1.45}
+  .code{display:inline-block;font-family:monospace;font-size:28px;letter-spacing:.14em;padding:8px 18px;margin:6px 0;border:2px dashed var(--brand);border-radius:10px;color:var(--brand)}
+  button{font:inherit;font-size:17px;font-weight:bold;padding:11px 22px;margin:5px;border-radius:40px;border:0;cursor:pointer;background:var(--brand);color:#fff;box-shadow:0 4px 0 #7a0f3a}
+  button.sec{background:transparent;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
+  button:active{transform:translateY(2px)}
+  input,select{font:inherit;font-size:16px;padding:9px 12px;border-radius:10px;border:2px solid #e2c9b0;background:#fff;color:var(--ink);width:100%;box-sizing:border-box;margin:4px 0}
+  .row{display:flex;gap:8px}
+  #post{width:100%;max-width:340px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.25);margin:8px 0}
+  .small{font-size:12px;opacity:.6;margin-top:10px}
+  .hide{display:none!important}
+  .touch{display:none}
+  @media (pointer:coarse){.keys{display:none}.touch{display:inline}.card.cur .f{box-shadow:0 3px 10px rgba(20,50,60,.35)}header .brand{letter-spacing:.12em}}
+  body.notrans *{transition:none!important;animation:none!important}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="app">
+  <header><div class="brand" id="bName"></div><h1>Para <span>Idealna</span></h1></header>
+  <div class="hud"><div>Pary: <b id="hPairs">0/8</b></div><div>Ruchy: <b id="hMoves">0</b></div><div>Czas: <b id="hTime">0:00</b></div></div>
+  <div id="grid"></div>
+  <div class="hint"><span class="keys">Odkrywaj karty i znajdź pary · <kbd>←↑→↓</kbd> / <kbd>WASD</kbd> + <kbd>Enter</kbd> lub kliknij</span><span class="touch">Dotykaj kart i znajdź wszystkie pary</span></div>
+</div>
+
+<div class="ov hide" id="win"><div class="box">
+  <div class="small" style="margin:0;opacity:.7;letter-spacing:.2em">WSZYSTKIE PARY ODNALEZIONE</div>
+  <h2>Para idealna! 💘</h2>
+  <p id="wStats"></p>
+  <p id="wMsg"></p>
+  <div class="code" id="wCode"></div><br>
+  <button id="copy">Skopiuj kod</button><button class="sec" id="toCard">💌 Stwórz walentynkę</button>
+  <p><button class="sec" id="again" style="font-size:15px">Zagraj jeszcze raz</button></p>
+  <div class="small">Kod ważny do 14.02 · w wersji produkcyjnej kody jednorazowe z serwera</div>
+</div></div>
+
+<div class="ov hide" id="maker"><div class="box">
+  <h2>Twoja walentynka</h2>
+  <div class="row"><input id="mTo" maxlength="18" placeholder="Dla kogo? (imię)"><input id="mFrom" maxlength="18" placeholder="Od kogo?"></div>
+  <select id="mMsg"></select>
+  <canvas id="post" width="1080" height="1080"></canvas><br>
+  <button id="dl">⬇ Pobierz kartkę</button><button class="sec" id="share">Udostępnij</button>
+  <p><button class="sec" id="back" style="font-size:15px">← Wróć</button></p>
+</div></div>
+
+<script>
+// ====== KONFIGURACJA MARKI ======
+const BRAND = {
+  name: 'Czekoladownia Migdał',
+  monogram: 'M',
+  color: '#c2185b',
+  url: 'migdal.example/walentynki',
+  cards: [ // 8 par: rysunek + podpis (produkty marki)
+    ['heart', 'Serce'], ['rose', 'Róża'], ['box', 'Pralinki'], ['letter', 'Liścik'],
+    ['ring', 'Pierścionek'], ['cups', 'Kawa we dwoje'], ['blossom', 'Migdałowiec'], ['brand', 'Bombonierka'],
+  ],
+  codes: [ // według liczby ruchów
+    { max: 12, code: 'MIGDAL20', txt: '−20% na bombonierki' },
+    { max: 18, code: 'MIGDAL15', txt: '−15% na bombonierki' },
+    { max: 1e9, code: 'MIGDAL10', txt: '−10% na bombonierki' },
+  ],
+  messages: [
+    'Jesteś moim ulubionym zbiegiem okoliczności.',
+    'Z Tobą każdy dzień smakuje lepiej.',
+    'Kocham Cię bardziej niż czekoladę. Prawie.',
+    'Para idealna? Nawet nie musieliśmy szukać.',
+  ],
+};
+// ================================
+
+document.documentElement.style.setProperty('--brand', BRAND.color);
+document.getElementById('bName').textContent = BRAND.name + ' przedstawia';
+const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[(Math.random() * a.length) | 0];
+
+// ---------- malowanie: tło „Kwitnący migdałowiec” ----------
+function paintScene(g, W, H, density = 1) {
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#3f8f99'); gr.addColorStop(1, '#86c8c6'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const vort = Array.from({ length: 4 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.12, .25) * Math.max(W, H), s: Math.random() < .5 ? 1 : -1 }));
+  const field = (x, y) => { let vx = 1, vy = Math.sin(x * .003 + y * .002) * .6; for (const v of vort) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy) + 1, w = Math.exp(-d / v.r) * 1.6; vx += -dy / d * w * v.s; vy += dx / d * w * v.s; } return Math.atan2(vy, vx); };
+  const sky = ['#4a9ca4', '#5fb0b4', '#77c0bf', '#3d8791', '#94d2cc', '#a9ddd4', '#357c87'];
+  const k = Math.max(W, H) / 900;
+  g.lineCap = 'round';
+  for (let i = 0; i < W * H / 70 * density; i++) {
+    let x = Math.random() * W, y = Math.random() * H;
+    g.strokeStyle = pick(sky); g.globalAlpha = rnd(.35, .8); g.lineWidth = rnd(2, 5) * k;
+    g.beginPath(); g.moveTo(x, y);
+    for (let j = 0; j < 3; j++) { const a = field(x, y), l = rnd(4, 7) * k; x += Math.cos(a) * l; y += Math.sin(a) * l; g.lineTo(x, y); }
+    g.stroke();
+  }
+  // gałęzie z kwiatami
+  const blooms = [];
+  function branch(x, y, a, len, w, depth) {
+    const steps = 10, seg = len / steps;
+    for (let i = 0; i < steps; i++) {
+      const nx = x + Math.cos(a) * seg, ny = y + Math.sin(a) * seg;
+      g.globalAlpha = 1; g.strokeStyle = pick(['#3b2a20', '#4a3528', '#2e2019']); g.lineWidth = w * (1 - i / steps * .5);
+      g.beginPath(); g.moveTo(x, y); g.lineTo(nx, ny); g.stroke();
+      x = nx; y = ny; a += rnd(-.18, .18);
+      if (depth > 0 && Math.random() < .22) branch(x, y, a + rnd(-.9, .9), len * rnd(.35, .6), w * .6, depth - 1);
+      if (Math.random() < .45) blooms.push([x + rnd(-8, 8) * k, y + rnd(-8, 8) * k]);
+    }
+    blooms.push([x, y]);
+  }
+  branch(-10, H * .15, .25, W * .55, 14 * k, 3);
+  branch(W + 10, H * .55, Math.PI - .35, W * .5, 13 * k, 3);
+  branch(W * .15, H + 10, -1.2, H * .45, 11 * k, 2);
+  for (const [x, y] of blooms) flower(g, x, y, rnd(7, 13) * k);
+  g.globalAlpha = 1;
+}
+function flower(g, x, y, r) {
+  const rot = Math.random() * 6;
+  for (let i = 0; i < 5; i++) {
+    const a = rot + i * Math.PI * 2 / 5;
+    g.globalAlpha = .95; g.fillStyle = pick(['#ffffff', '#fdf6f0', '#f9e8ec']);
+    g.beginPath(); g.ellipse(x + Math.cos(a) * r * .55, y + Math.sin(a) * r * .55, r * .55, r * .38, a, 0, 7); g.fill();
+    g.strokeStyle = '#e9cfd4'; g.lineWidth = Math.max(1, r * .06); g.stroke();
+  }
+  g.fillStyle = '#e0607e'; g.beginPath(); g.arc(x, y, r * .22, 0, 7); g.fill();
+  g.fillStyle = '#f1c04a'; for (let i = 0; i < 5; i++) { const a = i * 1.26 + rot; g.beginPath(); g.arc(x + Math.cos(a) * r * .3, y + Math.sin(a) * r * .3, r * .07, 0, 7); g.fill(); }
+}
+
+// ---------- karty: rysunki pędzlem ----------
+function heartPath(g, x, y, s) {
+  g.beginPath(); g.moveTo(x, y + s * .5);
+  g.bezierCurveTo(x - s * .15, y + s * .35, x - s * .55, y + s * .1, x - s * .55, y - s * .15);
+  g.bezierCurveTo(x - s * .55, y - s * .48, x - s * .1, y - s * .55, x, y - s * .25);
+  g.bezierCurveTo(x + s * .1, y - s * .55, x + s * .55, y - s * .48, x + s * .55, y - s * .15);
+  g.bezierCurveTo(x + s * .55, y + s * .1, x + s * .15, y + s * .35, x, y + s * .5); g.closePath();
+}
+function painted(g, path, cols, outline = '#3b2a20', lw = 3) {
+  g.save(); path(); g.fillStyle = cols[0]; g.fill(); g.clip();
+  for (let i = 0; i < 70; i++) { const x = rnd(0, 200), y = rnd(0, 260); g.strokeStyle = pick(cols); g.globalAlpha = .7; g.lineWidth = rnd(3, 6); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y - 6, x + rnd(10, 18), y + rnd(-4, 4)); g.stroke(); }
+  g.restore(); g.globalAlpha = 1;
+  if (outline) { path(); g.strokeStyle = outline; g.lineWidth = lw; g.stroke(); }
+}
+const RED = ['#d6264f', '#e84a6a', '#b51d42', '#f06a85'], GOLD = ['#e8b23a', '#f3cc6a', '#c9952a'];
+const ICON = {
+  heart(g) { painted(g, () => heartPath(g, 100, 112, 120), RED); g.strokeStyle = '#fff'; g.lineWidth = 5; g.globalAlpha = .6; g.beginPath(); g.arc(78, 92, 16, 3.3, 4.6); g.stroke(); g.globalAlpha = 1; },
+  rose(g) {
+    g.strokeStyle = '#3d7a3a'; g.lineWidth = 6; g.beginPath(); g.moveTo(100, 120); g.quadraticCurveTo(92, 160, 100, 200); g.stroke();
+    painted(g, () => { g.beginPath(); g.ellipse(80, 165, 18, 8, -.6, 0, 7); }, ['#4f9a48', '#3d7a3a', '#6cb35e'], '#2a5228', 2);
+    painted(g, () => { g.beginPath(); g.ellipse(120, 150, 18, 8, .6, 0, 7); }, ['#4f9a48', '#3d7a3a', '#6cb35e'], '#2a5228', 2);
+    painted(g, () => { g.beginPath(); g.arc(100, 95, 38, 0, 7); }, RED);
+    g.strokeStyle = '#7a0f2a'; g.lineWidth = 3; g.beginPath(); for (let t = 0; t < 14; t += .2) { const r = 3 + t * 2.3; g.lineTo(100 + Math.cos(t) * r * .9, 95 + Math.sin(t) * r * .8); } g.stroke();
+  },
+  box(g) {
+    painted(g, () => heartPath(g, 100, 115, 140), ['#6b3a22', '#7d4a2c', '#5a2f1a']);
+    painted(g, () => heartPath(g, 100, 112, 112), GOLD, '#8a5c10', 2);
+    [[80, 95], [120, 95], [100, 128]].forEach(([x, y]) => painted(g, () => { g.beginPath(); g.arc(x, y, 15, 0, 7); }, ['#4a2414', '#5c2e1a', '#7d4a2c'], '#2e160b', 2));
+    g.strokeStyle = '#f3cc6a'; g.lineWidth = 2; [[80, 95], [120, 95], [100, 128]].forEach(([x, y]) => { g.beginPath(); g.moveTo(x - 8, y); g.quadraticCurveTo(x, y - 6, x + 8, y); g.stroke(); });
+  },
+  letter(g) {
+    painted(g, () => { g.beginPath(); g.rect(35, 65, 130, 95); }, ['#f7e7c9', '#efd9b0', '#fff3dc']);
+    g.strokeStyle = '#3b2a20'; g.lineWidth = 3; g.beginPath(); g.moveTo(35, 65); g.lineTo(100, 118); g.lineTo(165, 65); g.moveTo(35, 160); g.lineTo(85, 110); g.moveTo(165, 160); g.lineTo(115, 110); g.stroke();
+    painted(g, () => heartPath(g, 100, 118, 34), RED, '#7a0f2a', 2);
+  },
+  ring(g) {
+    g.lineWidth = 13; g.strokeStyle = '#c9952a'; g.beginPath(); g.ellipse(100, 130, 45, 40, 0, 0, 7); g.stroke();
+    g.lineWidth = 6; g.strokeStyle = '#f3cc6a'; g.beginPath(); g.ellipse(100, 128, 45, 40, 0, 3.6, 5.9); g.stroke();
+    painted(g, () => { g.beginPath(); g.moveTo(100, 100); g.lineTo(78, 78); g.lineTo(86, 64); g.lineTo(114, 64); g.lineTo(122, 78); g.closePath(); }, ['#bfe6f2', '#e9f8fc', '#8fcfe2'], '#3d7a8a', 2);
+    g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(130, 60); g.lineTo(140, 50); g.moveTo(135, 68); g.lineTo(148, 66); g.stroke();
+  },
+  cups(g) {
+    for (const [x, c] of [[68, ['#f4f1ec', '#e6ded3', '#fff']], [132, ['#f8d6de', '#f2c0cc', '#fde6eb']]]) {
+      painted(g, () => { g.beginPath(); g.moveTo(x - 30, 115); g.lineTo(x + 30, 115); g.quadraticCurveTo(x + 28, 165, x, 165); g.quadraticCurveTo(x - 28, 165, x - 30, 115); g.closePath(); }, c);
+      g.lineWidth = 5; g.strokeStyle = '#3b2a20'; g.beginPath(); g.arc(x + (x < 100 ? -32 : 32), 132, 11, x < 100 ? 1.6 : -1.6, x < 100 ? 4.7 : 1.6); g.stroke();
+      g.fillStyle = '#6b3a22'; g.beginPath(); g.ellipse(x, 117, 27, 5, 0, 0, 7); g.fill();
+    }
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3;
+    for (const x of [68, 132]) { g.beginPath(); g.moveTo(x, 105); g.bezierCurveTo(x - 10, 92, x + 10, 85, x, 70); g.stroke(); }
+    painted(g, () => heartPath(g, 100, 62, 30), RED, '#7a0f2a', 2);
+  },
+  blossom(g) {
+    g.strokeStyle = '#3b2a20'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(20, 190); g.quadraticCurveTo(90, 150, 180, 60); g.moveTo(95, 140); g.lineTo(80, 85); g.stroke();
+    flower(g, 120, 105, 30); flower(g, 70, 80, 22); flower(g, 160, 72, 18); flower(g, 55, 170, 16);
+  },
+  brand(g) {
+    painted(g, () => { g.beginPath(); g.roundRect(35, 55, 130, 120, 14); }, [BRAND.color, '#a3134c', '#d83f78']);
+    g.strokeStyle = '#e8b23a'; g.lineWidth = 3; g.beginPath(); g.roundRect(43, 63, 114, 104, 10); g.stroke();
+    g.fillStyle = '#fbf3e4'; g.font = 'italic bold 64px Georgia'; g.textAlign = 'center'; g.fillText(BRAND.monogram, 100, 138);
+    g.fillStyle = '#e8b23a'; g.font = '13px Georgia'; g.fillText(BRAND.name.split(' ').pop().toUpperCase(), 100, 160);
+  },
+};
+function faceURL(kind, label) {
+  const c = document.createElement('canvas'); c.width = 200; c.height = 260; const g = c.getContext('2d');
+  g.fillStyle = '#fbf3e4'; g.fillRect(0, 0, 200, 260);
+  for (let i = 0; i < 120; i++) { const x = rnd(0, 200), y = rnd(0, 260); g.strokeStyle = pick(['#f3e6cf', '#fff9ee', '#efdcc0']); g.lineWidth = rnd(2, 5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(8, 16), y + rnd(-3, 3)); g.stroke(); }
+  g.lineCap = 'round'; g.lineJoin = 'round'; ICON[kind](g); g.globalAlpha = 1;
+  g.fillStyle = '#3b2a20'; g.font = 'italic 21px Georgia'; g.textAlign = 'center'; g.fillText(label, 100, 236);
+  return c.toDataURL();
+}
+function backURL() {
+  const c = document.createElement('canvas'); c.width = 200; c.height = 260; const g = c.getContext('2d');
+  g.fillStyle = BRAND.color; g.fillRect(0, 0, 200, 260);
+  for (let i = 0; i < 260; i++) { const x = rnd(0, 200), y = rnd(0, 260), a = Math.atan2(y - 130, x - 100) + 1.7; g.strokeStyle = pick(['#a3134c', '#d83f78', '#b8175a', '#e05a8a']); g.globalAlpha = .7; g.lineWidth = rnd(2, 5); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.stroke(); }
+  g.globalAlpha = 1; g.strokeStyle = '#e8b23a'; g.lineWidth = 4; g.strokeRect(10, 10, 180, 240);
+  painted(g, () => heartPath(g, 100, 125, 70), GOLD, '#8a5c10', 2);
+  return c.toDataURL();
+}
+
+// ---------- logika gry ----------
+const grid = document.getElementById('grid');
+let deck = [], open = [], lock = false, moves = 0, pairs = 0, t0 = 0, tEnd = 0, cur = 0;
+const FACES = BRAND.cards.map(([k, l]) => faceURL(k, l)), BACK = backURL();
+let AC = null;
+function tone(f, d = .3, type = 'sine', v = .12, delay = 0) {
+  if (!AC) return; const t = AC.currentTime + delay, o = AC.createOscillator(), gn = AC.createGain();
+  o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + d);
+}
+const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+
+function newGame() {
+  const ids = [...Array(8).keys(), ...Array(8).keys()];
+  for (let i = ids.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  deck = ids.map(id => ({ id, open: false, done: false }));
+  open = []; lock = false; moves = 0; pairs = 0; t0 = 0; tEnd = 0;
+  grid.innerHTML = '';
+  deck.forEach((c, i) => {
+    const el = document.createElement('div'); el.className = 'card'; el.tabIndex = -1;
+    el.innerHTML = `<div class="in"><div class="f back" style="background-image:url(${BACK})"></div><div class="f front" style="background-image:url(${FACES[c.id]})"></div></div>`;
+    el.onclick = () => { cur = i; flip(i); };
+    c.el = el; grid.appendChild(el);
+  });
+  setCur(cur); hud();
+  ['win', 'maker'].forEach(id => document.getElementById(id).classList.add('hide'));
+}
+function setCur(i) { deck[cur]?.el.classList.remove('cur'); cur = i; deck[cur].el.classList.add('cur'); }
+function flip(i) {
+  if (!AC) { try { AC = new AudioContext(); } catch (e) {} }
+  const c = deck[i]; if (lock || c.open || c.done) return;
+  if (!t0) t0 = performance.now();
+  c.open = true; c.el.classList.add('open'); open.push(c); tone(NOTES[open.length * 2], .12, 'triangle', .08);
+  if (open.length < 2) return;
+  moves++; const [a, b] = open;
+  if (a.id === b.id) {
+    a.done = b.done = true; a.el.classList.add('done'); b.el.classList.add('done'); open = []; pairs++;
+    [0, 2, 4].forEach((n, k) => tone(NOTES[(n + pairs) % 8], .5, 'sine', .12, k * .08));
+    if (pairs === 8) { tEnd = performance.now(); setTimeout(win, 650); }
+  } else {
+    lock = true;
+    setTimeout(() => { [a, b].forEach(c => { c.open = false; c.el.classList.remove('open'); c.el.classList.add('shake'); setTimeout(() => c.el.classList.remove('shake'), 400); }); open = []; lock = false; }, 850);
+    tone(196, .2, 'triangle', .06, .3);
+  }
+  hud();
+}
+const fmt = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+function hud() {
+  document.getElementById('hPairs').textContent = pairs + '/8';
+  document.getElementById('hMoves').textContent = moves;
+  document.getElementById('hTime').textContent = fmt(t0 ? (tEnd || performance.now()) - t0 : 0);
+}
+setInterval(hud, 250);
+
+function win() {
+  const tier = BRAND.codes.find(c => moves <= c.max);
+  document.getElementById('wStats').innerHTML = `<b>${moves}</b> ruchów · czas <b>${fmt(tEnd - t0)}</b>`;
+  document.getElementById('wMsg').innerHTML = `Twoja nagroda: <b>${tier.txt}</b>` + (tier.max > 12 ? `<br><span style="font-size:14px;opacity:.75">Ułóż w ≤ ${BRAND.codes[BRAND.codes.indexOf(tier) - 1].max} ruchów, by zdobyć więcej!</span>` : '');
+  document.getElementById('wCode').textContent = tier.code;
+  document.getElementById('win').classList.remove('hide');
+  [0, 2, 4, 7, 4, 7].forEach((n, k) => tone(NOTES[n], .6, 'sine', .1, k * .12));
+}
+
+// ---------- kreator walentynki ----------
+const post = document.getElementById('post'), pg = post.getContext('2d');
+let postBg = null;
+const mMsg = document.getElementById('mMsg');
+BRAND.messages.forEach(m => mMsg.add(new Option(m, m)));
+function wrap(g, text, x, y, maxW, lh) {
+  const words = text.split(' '); let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; }
+  g.fillText(line, x, y);
+}
+function drawPost() {
+  if (!postBg) { postBg = document.createElement('canvas'); postBg.width = postBg.height = 1080; paintScene(postBg.getContext('2d'), 1080, 1080, .9); }
+  const g = pg, to = document.getElementById('mTo').value.trim() || 'Ciebie', from = document.getElementById('mFrom').value.trim();
+  g.drawImage(postBg, 0, 0);
+  g.globalAlpha = .97; g.fillStyle = '#fbf3e4'; g.beginPath(); g.roundRect(150, 170, 780, 740, 40); g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = BRAND.color; g.lineWidth = 6; g.beginPath(); g.roundRect(170, 190, 740, 700, 30); g.stroke();
+  painted2(() => heartPath(g, 540, 370, 220));
+  g.fillStyle = '#3b2a20'; g.textAlign = 'center';
+  g.font = 'italic 64px Georgia'; g.fillText('Dla ' + to, 540, 590);
+  g.font = '38px Georgia'; wrap(g, mMsg.value, 540, 660, 640, 52);
+  if (from) { g.font = 'italic 44px Georgia'; g.fillStyle = BRAND.color; g.fillText('— ' + from, 540, 820); }
+  g.fillStyle = '#fff'; g.font = 'bold 30px Georgia'; g.fillText(BRAND.name, 540, 980);
+  g.font = '24px Georgia'; g.fillText('Zagraj w „Parę Idealną” i wygraj rabat: ' + BRAND.url, 540, 1022);
+}
+function painted2(path) { // serce kartki w skali 1080
+  const g = pg; g.save(); path(); g.fillStyle = RED[0]; g.fill(); g.clip();
+  for (let i = 0; i < 260; i++) { const x = rnd(400, 680), y = rnd(240, 500); g.strokeStyle = pick(RED); g.globalAlpha = .7; g.lineWidth = rnd(6, 12); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 16, y - 12, x + rnd(20, 36), y + rnd(-8, 8)); g.stroke(); }
+  g.restore(); g.globalAlpha = 1; path(); g.strokeStyle = '#7a0f2a'; g.lineWidth = 5; g.stroke();
+}
+['mTo', 'mFrom', 'mMsg'].forEach(id => document.getElementById(id).addEventListener('input', drawPost));
+document.getElementById('toCard').onclick = () => { document.getElementById('win').classList.add('hide'); document.getElementById('maker').classList.remove('hide'); drawPost(); document.getElementById('mTo').focus(); };
+document.getElementById('back').onclick = () => { document.getElementById('maker').classList.add('hide'); document.getElementById('win').classList.remove('hide'); };
+document.getElementById('dl').onclick = () => { const a = document.createElement('a'); a.download = 'walentynka.png'; a.href = post.toDataURL('image/png'); a.click(); };
+document.getElementById('share').onclick = () => post.toBlob(async b => {
+  const file = new File([b], 'walentynka.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'Walentynka' }); } catch (e) {} }
+  else document.getElementById('dl').click();
+});
+document.getElementById('copy').onclick = e => { navigator.clipboard?.writeText(document.getElementById('wCode').textContent); e.target.textContent = 'Skopiowano ✓'; setTimeout(() => e.target.textContent = 'Skopiuj kod', 1500); };
+document.getElementById('again').onclick = newGame;
+
+// ---------- klawiatura ----------
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (!document.getElementById('win').classList.contains('hide') || !document.getElementById('maker').classList.contains('hide')) return;
+  const m = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, ArrowUp: -4, KeyW: -4, ArrowDown: 4, KeyS: 4 }[e.code];
+  if (m) { e.preventDefault(); const n = cur + m; if (n >= 0 && n < 16 && !(Math.abs(m) === 1 && Math.floor(n / 4) !== Math.floor(cur / 4))) setCur(n); }
+  if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); flip(cur); }
+});
+
+// ---------- tło z opadającymi płatkami ----------
+const cv = document.getElementById('bg'), cx = cv.getContext('2d');
+let W, H, bgImg, petals = [];
+function resize() {
+  W = cv.width = innerWidth; H = cv.height = innerHeight;
+  bgImg = document.createElement('canvas'); bgImg.width = W; bgImg.height = H; paintScene(bgImg.getContext('2d'), W, H);
+  petals = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(3, 7), v: rnd(20, 50), a: Math.random() * 6, s: rnd(1, 3) }));
+}
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  cx.drawImage(bgImg, 0, 0);
+  for (const p of petals) {
+    p.y += p.v * dt; p.x += Math.sin(p.y * .02 + p.a) * 25 * dt; p.a += p.s * dt;
+    if (p.y > H + 10) { p.y = -10; p.x = Math.random() * W; }
+    cx.fillStyle = '#fdeef2'; cx.globalAlpha = .85; cx.beginPath(); cx.ellipse(p.x, p.y, p.r, p.r * .55, p.a, 0, 7); cx.fill();
+  }
+  cx.globalAlpha = 1; requestAnimationFrame(loop);
+}
+addEventListener('resize', resize); resize(); requestAnimationFrame(loop);
+
+newGame();
+
+// ---------- tryby testowe: #test-mid, #test-win, #test-card ----------
+const H_ = location.hash;
+if (H_.startsWith('#test')) {
+  document.body.classList.add('notrans');
+  const solve = n => { for (let id = 0; id < n; id++) { const [a, b] = deck.filter(c => c.id === id); a.done = b.done = true; a.el.classList.add('done'); b.el.classList.add('done'); pairs++; } };
+  t0 = performance.now() - 37000;
+  if (H_ === '#test-mid') { solve(3); moves = 7; const c = deck.find(c => !c.done); c.open = true; c.el.classList.add('open'); open = [c]; setCur(deck.indexOf(c) === 15 ? 14 : deck.indexOf(c) + 1); }
+  else { solve(8); moves = 14; tEnd = performance.now(); win(); }
+  if (H_ === '#test-card') { document.getElementById('mTo').value = 'Oli'; document.getElementById('mFrom').value = 'Kuba'; document.getElementById('toCard').click(); }
+  hud();
+}
+</script>
+</body>
+</html>
