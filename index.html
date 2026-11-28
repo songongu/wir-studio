@@ -3,149 +3,253 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wir Studio — minigry, quizy i strony dla marek</title>
-<meta name="description" content="Interaktywne minigry, quizy i landing page'e dla marek. Działają w przeglądarce i na telefonie, gotowe w kilka dni.">
+<title>Wir Studio — interaktywne strony, gry i quizy dla marek</title>
+<meta name="description" content="Wir Studio ze Szczecina. Projektuję strony, minigry reklamowe i quizy produktowe, które angażują klientów i sprzedają. Pierwsza wersja w kilka dni.">
+<meta property="og:title" content="Wir Studio — strony, gry i quizy dla marek">
+<meta property="og:description" content="Interaktywne rzeczy, które sprzedają. Zagraj w dema.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root{--brand:#e8b23a;--bg:#0b1a4a;--card:rgba(12,26,72,.88);--txt:#fff6d8}
+  :root{--bg:#f6f5f2;--ink:#111110;--mute:#77756f;--line:#e2e0da;--acc:#2b44ff;--card:#fff}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--txt);background:var(--bg);line-height:1.55}
-  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
-  .wrap{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 22px}
-  nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-  nav .logo{font-weight:bold;color:var(--brand);font-size:20px}
-  nav a{color:var(--txt);text-decoration:none;margin-left:20px;font-size:15px;opacity:.85}
-  nav a:hover{color:var(--brand)}
-  header{padding:70px 0 60px}
-  h1{font-size:clamp(34px,6vw,62px);line-height:1.1;margin:0 0 18px;text-shadow:0 4px 0 rgba(0,0,0,.35)}
-  h1 em{color:var(--brand);font-style:normal}
-  .lead{font-size:clamp(18px,2.4vw,22px);max-width:680px;opacity:.92}
-  .btn{display:inline-block;font:inherit;font-size:18px;font-weight:bold;padding:13px 28px;border-radius:40px;background:var(--brand);color:#2a1a02;text-decoration:none;box-shadow:0 4px 0 #8a5c10;margin:18px 10px 0 0}
-  .btn.sec{background:transparent;color:var(--brand);border:2px solid var(--brand);box-shadow:none}
-  section{padding:50px 0}
-  h2{font-size:clamp(27px,4vw,40px);margin:0 0 8px;color:var(--brand)}
-  .sub{opacity:.8;margin:0 0 28px;font-size:18px}
-  .grid{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-  .card{background:var(--card);border:1px solid rgba(232,178,58,.35);border-radius:18px;padding:24px;backdrop-filter:blur(3px)}
-  .card h3{margin:0 0 8px;font-size:22px}
-  .demo{padding:0;overflow:hidden}
-  .demo .frame{position:relative;aspect-ratio:16/10;background:#000}
-  .demo iframe{position:absolute;inset:0;width:200%;height:200%;transform:scale(.5);transform-origin:0 0;border:0;pointer-events:none}
-  .demo .body{padding:20px 24px 24px}
-  .tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-  .tags span{font-size:13px;padding:3px 10px;border-radius:20px;background:rgba(232,178,58,.15);color:var(--brand)}
-  .price{font-size:30px;color:var(--brand);font-weight:bold;margin:6px 0}
-  .price small{font-size:15px;opacity:.75;font-weight:normal}
-  ul{padding-left:20px;margin:8px 0}
-  li{margin:4px 0}
-  .steps{counter-reset:s}
-  .steps .card{position:relative;padding-top:52px}
-  .steps .card::before{counter-increment:s;content:counter(s);position:absolute;top:16px;left:24px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:#2a1a02;font-weight:bold;display:flex;align-items:center;justify-content:center}
-  details{background:var(--card);border-radius:14px;padding:16px 20px;margin:10px 0;border:1px solid rgba(232,178,58,.25)}
-  summary{cursor:pointer;font-size:18px;font-weight:bold}
-  .contact{text-align:center}
-  footer{text-align:center;opacity:.55;font-size:13px;padding:30px 0 40px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter Tight',system-ui,-apple-system,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .serif{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;letter-spacing:-.01em}
+  .mono{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+  nav{position:fixed;inset:0 0 auto 0;z-index:30;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+  nav.solid{background:rgba(246,245,242,.85);backdrop-filter:blur(14px);border-color:var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+  .brand svg{width:26px;height:26px}
+  nav ul{display:flex;gap:30px;list-style:none;margin:0;padding:0;font-size:15px}
+  nav ul a{color:var(--mute);transition:color .2s}
+  nav ul a:hover{color:var(--ink)}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;transition:transform .2s,background .2s}
+  .pill:hover{background:var(--acc);transform:translateY(-1px)}
+  .pill.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+  .pill.ghost:hover{background:var(--ink);color:var(--bg)}
+  .dot{width:7px;height:7px;border-radius:50%;background:#2fbf71;box-shadow:0 0 0 3px rgba(47,191,113,.18)}
+
+  .hero{position:relative;min-height:min(100vh,920px);display:flex;align-items:flex-end;padding:120px 0 64px;overflow:hidden}
+  #wir{position:absolute;right:-6vw;top:0;width:min(72vw,980px);height:100%}
+  .hero .wrap{position:relative;width:100%}
+  .hero h1{font-size:clamp(46px,8.4vw,128px);line-height:.95;letter-spacing:-.045em;font-weight:500;margin:22px 0 34px;max-width:11ch}
+  .hero h1 .serif{font-size:1.08em;letter-spacing:-.02em}
+  .hero h1 .a{color:var(--acc)}
+  .hero-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:26px}
+  .hero p{max-width:480px;margin:0;font-size:19px;color:var(--mute)}
+  .hero p b{color:var(--ink);font-weight:500}
+  .avail{display:inline-flex;align-items:center;gap:10px}
+
+  section{padding:140px 0 0}
+  .head{display:grid;grid-template-columns:1fr 2fr;gap:32px;margin-bottom:56px;align-items:end}
+  h2{font-size:clamp(36px,5vw,68px);line-height:1;letter-spacing:-.035em;font-weight:500;margin:0}
+
+  .work{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .proj{display:block}
+  .shot{position:relative;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:#ddd;isolation:isolate}
+  .shot iframe{position:absolute;left:0;top:0;width:250%;height:250%;transform:scale(.4);transform-origin:0 0;border:0;pointer-events:none}
+  .shot::after{content:'';position:absolute;inset:0;border-radius:18px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);pointer-events:none}
+  .shot .go{position:absolute;right:14px;bottom:14px;z-index:2;width:46px;height:46px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px;transform:scale(.85);opacity:0;transition:.3s}
+  .proj:hover .shot .go{opacity:1;transform:none}
+  .shot .inner{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .proj:hover .shot .inner{transform:scale(1.03)}
+  .meta{display:flex;justify-content:space-between;gap:12px;padding:16px 4px 0}
+  .meta h3{margin:0;font-size:19px;font-weight:600;letter-spacing:-.015em}
+  .meta p{margin:4px 0 0;color:var(--mute);font-size:15px}
+  .meta .mono{white-space:nowrap;padding-top:4px}
+
+  .rows{border-top:1px solid var(--ink)}
+  .row{display:grid;grid-template-columns:60px 1.2fr 2fr 140px 150px;gap:24px;align-items:baseline;padding:30px 0;border-bottom:1px solid var(--line);transition:padding .3s,background .3s}
+  .row:hover{padding-left:14px;padding-right:14px;background:var(--card)}
+  .row h3{margin:0;font-size:24px;font-weight:500;letter-spacing:-.02em}
+  .row p{margin:0;color:var(--mute);font-size:16px}
+  .row .price{font-size:20px;font-weight:600;text-align:right;letter-spacing:-.01em}
+  .row .price small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .step{background:var(--card);border-radius:18px;padding:30px 28px 34px;min-height:240px;display:flex;flex-direction:column;justify-content:space-between}
+  .step .n{font-size:64px;line-height:1;color:var(--acc)}
+  .step h3{margin:28px 0 8px;font-size:21px;font-weight:600;letter-spacing:-.015em}
+  .step p{margin:0;color:var(--mute);font-size:15.5px}
+
+  .faq{display:grid;grid-template-columns:1fr 2fr;gap:32px}
+  details{border-bottom:1px solid var(--line)}
+  details:first-child{border-top:1px solid var(--line)}
+  summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;font-size:19px;font-weight:500;letter-spacing:-.01em}
+  summary::-webkit-details-marker{display:none}
+  summary i{font-style:normal;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:transform .3s;flex:0 0 auto}
+  details[open] summary i{transform:rotate(45deg);background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  details p{margin:0 0 24px;color:var(--mute);max-width:620px}
+
+  .cta{margin-top:140px;background:var(--ink);color:var(--bg);border-radius:28px 28px 0 0;padding:110px 0 40px}
+  .cta .mono{color:#9c9a94}
+  .cta h2{font-size:clamp(48px,8vw,124px);letter-spacing:-.045em;margin:20px 0 48px;max-width:12ch}
+  .cta .mail{display:inline-flex;align-items:center;gap:18px;font-size:clamp(20px,3vw,38px);letter-spacing:-.02em;border-bottom:1px solid #444;padding-bottom:10px;transition:border-color .3s,color .3s;word-break:break-all}
+  .cta .mail:hover{color:#9aa7ff;border-color:#9aa7ff}
+  .cta .mail .arr{transition:transform .3s}
+  .cta .mail:hover .arr{transform:translateX(8px)}
+  .cta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:90px;padding-top:28px;border-top:1px solid #2a2a28;font-size:15px;color:#9c9a94}
+  .cta-grid b{display:block;color:var(--bg);font-weight:500;margin-top:6px}
+  footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:80px;font-size:13px;color:#77756f}
+
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+  .rv.in{opacity:1;transform:none}
+  body.test .rv{opacity:1;transform:none;transition:none}
+
+  @media (max-width:960px){
+    nav ul{display:none}
+    .work,.steps{grid-template-columns:1fr}
+    .shot{aspect-ratio:4/3}
+    .head,.faq{grid-template-columns:1fr}
+    .row{grid-template-columns:1fr auto;gap:6px 16px}
+    .row>.mono:first-child{display:none}
+    .row p{grid-column:1/-1}
+    .row .t{display:none}
+    .cta-grid{grid-template-columns:1fr}
+    #wir{right:-30vw;width:120vw;opacity:.35}
+    .wrap{padding:0 22px}
+    section{padding-top:100px}
+  }
+  @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 </style>
 </head>
 <body>
-<canvas id="bg"></canvas>
-<div class="wrap">
-  <nav><span class="logo">✦ Wir Studio</span>
-    <span><a href="#demo">Realizacje</a><a href="#oferta">Oferta</a><a href="#faq">FAQ</a><a href="#kontakt">Kontakt</a></span></nav>
 
-  <header>
-    <h1>Gry i quizy, które <em>sprzedają</em> Twoje produkty</h1>
-    <p class="lead">Robię minigry reklamowe, quizy produktowe i landing page'e na kampanie. Klient bawi się Twoją marką, zostawia e-mail i dostaje kod rabatowy. Działa na stronie, na Instagramie (link w bio) i na telefonie, bez instalowania czegokolwiek.</p>
-    <a class="btn" href="#demo">Zagraj w demo ▶</a><a class="btn sec" href="#kontakt">Zapytaj o termin</a>
-  </header>
+<nav id="nav"><div class="wrap">
+  <a href="#" class="brand"><svg viewBox="0 0 40 40" id="logo"></svg>Wir Studio</a>
+  <ul><li><a href="#prace">Prace</a></li><li><a href="#oferta">Oferta</a></li><li><a href="#proces">Proces</a></li><li><a href="#faq">FAQ</a></li></ul>
+  <a class="pill" href="#kontakt">Porozmawiajmy</a>
+</div></nav>
 
-  <section id="demo">
-    <h2>Zagraj, zanim zamówisz</h2>
-    <p class="sub">Wszystkie dema zrobiłem dla fikcyjnych marek. W Twojej wersji podmieniam logo, produkty, kolory, teksty i kody.</p>
-    <div class="grid">
-      <div class="card demo">
-        <div class="frame"><iframe src="demo-swieta/index.html#test" loading="lazy" title="Podgląd gry"></iframe></div>
-        <div class="body"><h3>🛷 Gwiezdne Sanki — gra świąteczna</h3>
-          <p>Zręcznościówka na 45 sekund. Łapiesz prezenty i produkty marki, a im lepszy wynik, tym większy rabat. Gracze grają wiele razy, żeby pobić rekord.</p>
-          <div class="tags"><span>kody rabatowe</span><span>telefon + komputer</span><span>dźwięk</span><span>rekordy</span></div>
-          <a class="btn" href="demo-swieta/index.html" target="_blank">Zagraj ▶</a></div>
-      </div>
-      <div class="card demo">
-        <div class="frame"><iframe src="demo-quiz/index.html#test-result" loading="lazy" title="Podgląd quizu"></iframe></div>
-        <div class="body"><h3>🎁 Quiz „Jaki prezent?”</h3>
-          <p>Pięć pytań dobiera produkt z Twojej oferty. Na końcu klient dostaje kod i zostawia e-mail, który od razu trafia do Twojego newslettera albo arkusza.</p>
-          <div class="tags"><span>zbieranie leadów</span><span>rekomendacja produktu</span><span>integracja z arkuszem / CRM</span></div>
-          <a class="btn" href="demo-quiz/index.html" target="_blank">Rozwiąż ▶</a></div>
-      </div>
-      <div class="card demo">
-        <div class="frame"><iframe src="demo-walentynki/index.html#test-mid" loading="lazy" title="Podgląd gry walentynkowej"></iframe></div>
-        <div class="body"><h3>💘 Para Idealna — memory na Walentynki</h3>
-          <p>Gracz szuka par wśród produktów marki, a im mniej ruchów, tym większy rabat. Na koniec tworzy własną walentynkę z logo marki i wysyła ją dalej, więc marka dostaje darmowy zasięg.</p>
-          <div class="tags"><span>kartka do pobrania i udostępnienia</span><span>kody rabatowe</span><span>telefon + komputer</span></div>
-          <a class="btn" href="demo-walentynki/index.html" target="_blank">Zagraj ▶</a></div>
-      </div>
+<header class="hero">
+  <canvas id="wir"></canvas>
+  <div class="wrap">
+    <div class="avail mono"><span class="dot"></span>Przyjmuję zlecenia · grudzień 2026</div>
+    <h1>Strony, <span class="serif">gry</span> i quizy, które <span class="a">sprzedają.</span></h1>
+    <div class="hero-bottom">
+      <p>Wir Studio robi <b>interaktywne rzeczy dla marek</b>: strony firmowe, minigry reklamowe i quizy produktowe. Działają na każdym telefonie, a pierwszą wersję dostajesz w kilka dni.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="pill" href="#prace">Zobacz prace ↓</a><a class="pill ghost" href="#kontakt">Wycena w 24 h</a></div>
     </div>
-  </section>
+  </div>
+</header>
 
-  <section id="oferta">
-    <h2>Oferta i ceny</h2>
-    <p class="sub">Ceny są stałe i znasz je z góry. Rozliczenie przez Useme (faktura VAT dla firm).</p>
-    <div class="grid">
-      <div class="card"><h3>Quiz produktowy</h3><div class="price">od 600 zł <small>/ 3–5 dni</small></div>
-        <ul><li>do 8 pytań, do 6 wyników-produktów</li><li>Twoje kolory, logo i teksty</li><li>zapis e-maili do arkusza Google, Mailchimpa lub CRM</li><li>2 rundy poprawek</li></ul></div>
-      <div class="card" style="border-color:var(--brand)"><h3>Minigra reklamowa ⭐</h3><div class="price">od 1200 zł <small>/ 5–10 dni</small></div>
-        <ul><li>gra na bazie demo albo nowy pomysł</li><li>Twoje produkty jako elementy gry</li><li>kody rabatowe, rekordy, udostępnianie</li><li>działa na telefonie i w przeglądarce</li><li>3 rundy poprawek</li></ul></div>
-      <div class="card"><h3>Landing page kampanii</h3><div class="price">od 800 zł <small>/ 3–7 dni</small></div>
-        <ul><li>strona pod promocję, konkurs albo produkt</li><li>szybka, responsywna, z formularzem</li><li>możliwość osadzenia gry lub quizu</li><li>pomoc z publikacją</li></ul></div>
-    </div>
-  </section>
+<section id="prace"><div class="wrap">
+  <div class="head rv"><div class="mono">01 — Wybrane prace</div><h2>Zagraj, <span class="serif">zanim</span> zamówisz.</h2></div>
+  <div class="work">
+    <a class="proj rv" href="demo-swieta/" target="_blank">
+      <div class="shot"><div class="inner"><iframe src="demo-swieta/index.html#test" loading="lazy" title="Gwiezdne Sanki" tabindex="-1"></iframe></div><span class="go">↗</span></div>
+      <div class="meta"><div><h3>Gwiezdne Sanki</h3><p>Świąteczna gra z kodami rabatowymi</p></div><span class="mono">Gra · 2026</span></div>
+    </a>
+    <a class="proj rv" href="demo-quiz/" target="_blank">
+      <div class="shot"><div class="inner"><iframe src="demo-quiz/index.html#test-result" loading="lazy" title="Quiz prezentowy" tabindex="-1"></iframe></div><span class="go">↗</span></div>
+      <div class="meta"><div><h3>Jaki prezent?</h3><p>Quiz, który dobiera produkt i zbiera e-maile</p></div><span class="mono">Quiz · 2026</span></div>
+    </a>
+    <a class="proj rv" href="demo-walentynki/" target="_blank">
+      <div class="shot"><div class="inner"><iframe src="demo-walentynki/index.html#test-mid" loading="lazy" title="Para Idealna" tabindex="-1"></iframe></div><span class="go">↗</span></div>
+      <div class="meta"><div><h3>Para Idealna</h3><p>Walentynkowe memory z kreatorem kartek</p></div><span class="mono">Gra · 2026</span></div>
+    </a>
+  </div>
+  <p class="mono rv" style="margin-top:28px">Dema zrobiłem dla fikcyjnych marek. W Twojej wersji: Twoje logo, produkty, kolory i kody.</p>
+</div></section>
 
-  <section>
-    <h2>Jak to wygląda</h2>
-    <div class="grid steps">
-      <div class="card"><h3>Krótka rozmowa</h3>Mówisz, co sprzedajesz i jaki masz cel: sprzedaż, e-maile albo zasięg. Odpowiadam z wyceną w 24 h.</div>
-      <div class="card"><h3>Pierwsza wersja</h3>W 2–4 dni dostajesz link do działającej wersji i od razu możesz w nią zagrać.</div>
-      <div class="card"><h3>Poprawki i start</h3>Nanoszę uwagi, publikuję u Ciebie albo na moim serwerze i przekazuję pliki.</div>
-    </div>
-  </section>
+<section id="oferta"><div class="wrap">
+  <div class="head rv"><div class="mono">02 — Oferta</div><h2>Stałe ceny. <span class="serif">Bez</span> niespodzianek.</h2></div>
+  <div class="rows rv">
+    <div class="row"><span class="mono">A</span><h3>Strona firmowa</h3><p>Nowoczesna strona dla studia, salonu albo lokalu, z rezerwacją, mapą, SEO lokalnym i wizytówką Google.</p><span class="mono t">7–14 dni</span><div class="price">od 1500 zł<small>jednorazowo</small></div></div>
+    <div class="row"><span class="mono">B</span><h3>Minigra reklamowa</h3><p>Gra z Twoimi produktami, kodami rabatowymi i rekordami. Idealna na święta, Walentynki albo premierę.</p><span class="mono t">5–10 dni</span><div class="price">od 1200 zł<small>jednorazowo</small></div></div>
+    <div class="row"><span class="mono">C</span><h3>Quiz produktowy</h3><p>Pytania, które dobierają produkt z Twojej oferty. Zapis e-maili do arkusza, Mailchimpa albo CRM.</p><span class="mono t">3–5 dni</span><div class="price">od 600 zł<small>jednorazowo</small></div></div>
+    <div class="row"><span class="mono">D</span><h3>Landing kampanii</h3><p>Szybka strona pod promocję, konkurs albo produkt, z formularzem i opcją osadzenia gry.</p><span class="mono t">3–7 dni</span><div class="price">od 800 zł<small>jednorazowo</small></div></div>
+    <div class="row"><span class="mono">+</span><h3>Opieka</h3><p>Zmiany treści i cennika, aktualizacje, hosting i drobne poprawki bez osobnych wycen.</p><span class="mono t">co miesiąc</span><div class="price">od 150 zł<small>miesięcznie</small></div></div>
+  </div>
+</div></section>
 
-  <section id="faq">
-    <h2>Pytania</h2>
-    <details><summary>Czy to zadziała na moim sklepie (Shopify, WooCommerce, Shoper)?</summary><p>Tak. Gra to jeden plik, który można osadzić na dowolnej stronie albo podlinkować, np. z bio na Instagramie.</p></details>
-    <details><summary>Czy klienci nie będą oszukiwać, żeby dostać większy rabat?</summary><p>W wersji podstawowej kody są stałe, tak jak w zwykłej promocji. Na życzenie dodaję jednorazowe kody i limit gier na osobę.</p></details>
-    <details><summary>Czy mogę używać gry przez cały rok?</summary><p>Tak, gra jest Twoja. Na kolejne okazje (Walentynki, Black Friday, wakacje) mogę zrobić wersję sezonową taniej.</p></details>
-    <details><summary>Co z RODO przy zbieraniu e-maili?</summary><p>Formularz ma zgodę marketingową i link do Twojej polityki prywatności. Dane trafiają tylko do Twojego systemu.</p></details>
-  </section>
+<section id="proces"><div class="wrap">
+  <div class="head rv"><div class="mono">03 — Proces</div><h2>Od rozmowy do startu w <span class="serif">dni</span>, nie miesiące.</h2></div>
+  <div class="steps">
+    <div class="step rv"><span class="n serif">01</span><div><h3>Rozmowa</h3><p>Mówisz, co sprzedajesz i jaki masz cel. Wycenę dostajesz w 24 godziny.</p></div></div>
+    <div class="step rv"><span class="n serif">02</span><div><h3>Pierwsza wersja</h3><p>Po 2–4 dniach dostajesz link do działającej wersji. Możesz ją od razu kliknąć na telefonie.</p></div></div>
+    <div class="step rv"><span class="n serif">03</span><div><h3>Poprawki i start</h3><p>Nanoszę Twoje uwagi, publikuję i przekazuję wszystkie pliki. Są Twoje.</p></div></div>
+  </div>
+</div></section>
 
-  <section id="kontakt" class="contact">
-    <h2>Masz kampanię na święta albo Walentynki?</h2>
-    <p class="sub">Grudniowe terminy szybko się kończą. Napisz, co sprzedajesz, a odeślę pomysł na grę i wycenę.</p>
-    <a class="btn" href="mailto:gronowiczbartosz23@gmail.com">✉ gronowiczbartosz23@gmail.com</a>
-  </section>
-  <footer>© Wir Studio · Szczecin · Wszystko w tym portfolio, łącznie z tłem, jest rysowane kodem. Marka w demach jest fikcyjna.</footer>
-</div>
+<section id="faq"><div class="wrap faq">
+  <div class="rv"><div class="mono">04 — FAQ</div><h2 style="margin-top:18px">Pytania</h2></div>
+  <div class="rv">
+    <details><summary>Czy to zadziała na moim sklepie albo stronie?<i>+</i></summary><p>Tak. Gra albo quiz to lekki plik, który osadzisz na Shopify, WooCommerce, Shoperze czy WordPressie albo podlinkujesz z bio na Instagramie.</p></details>
+    <details><summary>Czy klienci nie będą oszukiwać przy rabatach?<i>+</i></summary><p>W wersji podstawowej kody są stałe, jak w zwykłej promocji. Na życzenie dodaję kody jednorazowe i limit gier na osobę.</p></details>
+    <details><summary>Co z RODO przy zbieraniu e-maili?<i>+</i></summary><p>Formularz ma zgodę marketingową i link do Twojej polityki prywatności. Dane trafiają tylko do Twojego systemu.</p></details>
+    <details><summary>Jak wygląda płatność?<i>+</i></summary><p>50% przy starcie, 50% po akceptacji. Rozliczam się przez Useme, więc firmy dostają fakturę VAT.</p></details>
+    <details><summary>Czy mogę potem coś zmienić sam?<i>+</i></summary><p>Tak. Teksty, kolory, produkty i kody są w jednym, opisanym miejscu. Mogę też przejąć to w ramach opieki.</p></details>
+  </div>
+</div></section>
+
+<div class="cta" id="kontakt"><div class="wrap">
+  <div class="mono rv">05 — Kontakt</div>
+  <h2 class="rv">Masz pomysł? <span class="serif">Zróbmy</span> go razem.</h2>
+  <a class="mail rv" href="mailto:gronowiczbartosz23@gmail.com?subject=Zapytanie%20%E2%80%94%20Wir%20Studio">gronowiczbartosz23@gmail.com <span class="arr">→</span></a>
+  <div class="cta-grid rv">
+    <div>Odpowiedź<b>w ciągu 24 godzin</b></div>
+    <div>Lokalizacja<b>Szczecin · zdalnie w całej Polsce</b></div>
+    <div>Start projektu<b>zwykle w ciągu tygodnia</b></div>
+  </div>
+  <footer><span>© 2026 Wir Studio</span><span>Wszystko na tej stronie jest rysowane kodem.</span></footer>
+</div></div>
 
 <script>
-const cv = document.getElementById('bg');
-function paint() {
-  const W = cv.width = innerWidth, H = cv.height = innerHeight, g = cv.getContext('2d'), rnd = (a, b) => a + Math.random() * (b - a);
-  g.fillStyle = '#0d1f55'; g.fillRect(0, 0, W, H);
-  const vort = Array.from({ length: 5 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: rnd(.1, .22) * Math.max(W, H), s: Math.random() < .5 ? 1 : -1 }));
-  const field = (x, y) => { let vx = 1, vy = Math.sin(x * .004) * .4; for (const v of vort) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy) + 1, w = Math.exp(-d / v.r) * 3; vx += -dy / d * w * v.s; vy += dx / d * w * v.s; } return Math.atan2(vy, vx); };
-  const pal = ['#1b3a8c', '#2d5bb5', '#3f74c9', '#162e74', '#0f2463', '#e8b23a'];
-  g.lineCap = 'round';
-  for (let i = 0; i < W * H / 65; i++) {
-    let x = Math.random() * W, y = Math.random() * H;
-    g.strokeStyle = pal[(Math.random() * (Math.random() < .03 ? 6 : 5)) | 0]; g.globalAlpha = rnd(.25, .7); g.lineWidth = rnd(1.5, 4);
-    g.beginPath(); g.moveTo(x, y);
-    for (let k = 0; k < 4; k++) { const a = field(x, y), l = rnd(3, 6); x += Math.cos(a) * l; y += Math.sin(a) * l; g.lineTo(x, y); }
-    g.stroke();
-  }
-  for (let i = 0; i < 8; i++) { const x = Math.random() * W, y = Math.random() * H, r = rnd(3, 7);
-    for (let k = 5; k > 0; k--) { g.globalAlpha = .13; g.strokeStyle = '#f6d860'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r * (1 + k * .7), 0, 7); g.stroke(); }
-    g.globalAlpha = .85; g.fillStyle = '#fff3b0'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+// logo: spirala
+{ let d = ''; for (let t = 0; t < 18; t += .15) { const r = 1.05 * t, x = 20 + Math.cos(t) * r, y = 20 + Math.sin(t) * r; d += (d ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2); }
+  document.getElementById('logo').innerHTML = `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>`; }
+
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 30), { passive: true });
+
+// hero: wir z cienkich linii (pole przepływu), reaguje na kursor
+const cv = document.getElementById('wir'), g = cv.getContext('2d');
+let W, H, vort, parts;
+const BG = 'rgba(246,245,242,', reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function field(x, y) {
+  let vx = 0, vy = 0;
+  for (const v of vort) { const dx = x - v.x, dy = y - v.y, d = Math.hypot(dx, dy) + 1, w = Math.exp(-d / v.r); vx += (-dy / d * v.s - dx / d * .18) * w; vy += (dx / d * v.s - dy / d * .18) * w; }
+  return Math.atan2(vy + .05, vx + .15);
 }
-let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(paint, 200); }); paint();
+function spawn(p) { p.x = Math.random() * W; p.y = Math.random() * H; p.life = 60 + Math.random() * 180; p.c = Math.random() < .07; return p; }
+function resize() {
+  const DPR = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const m = Math.min(W, H);
+  vort = [{ x: W * .55, y: H * .42, r: m * .32, s: 1 }, { x: W * .2, y: H * .78, r: m * .18, s: -1 }, { x: W * .88, y: H * .12, r: m * .16, s: -1 }];
+  g.fillStyle = BG + '1)'; g.fillRect(0, 0, W, H);
+  parts = Array.from({ length: Math.round(W * H / 900) }, () => spawn({}));
+  for (let i = 0; i < 160; i++) step(true);
+}
+function step(fast) {
+  g.fillStyle = BG + (fast ? '.035)' : '.025)'); g.fillRect(0, 0, W, H);
+  g.lineCap = 'round'; g.lineWidth = .8; g.strokeStyle = 'rgba(17,17,16,.32)'; g.beginPath();
+  const acc = [];
+  for (const p of parts) {
+    const a = field(p.x, p.y), nx = p.x + Math.cos(a) * 1.6, ny = p.y + Math.sin(a) * 1.6;
+    if (p.c) acc.push(p.x, p.y, nx, ny); else { g.moveTo(p.x, p.y); g.lineTo(nx, ny); }
+    p.x = nx; p.y = ny; if (--p.life < 0 || vort.some(v => Math.abs(p.x - v.x) + Math.abs(p.y - v.y) < 6) || p.x < -5 || p.y < -5 || p.x > W + 5 || p.y > H + 5) spawn(p);
+  }
+  g.stroke();
+  g.strokeStyle = 'rgba(43,68,255,.75)'; g.lineWidth = 1.1; g.beginPath();
+  for (let i = 0; i < acc.length; i += 4) { g.moveTo(acc[i], acc[i + 1]); g.lineTo(acc[i + 2], acc[i + 3]); }
+  g.stroke();
+}
+cv.parentElement.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); vort[0].x += (e.clientX - r.left - vort[0].x) * .02; vort[0].y += (e.clientY - r.top - vort[0].y) * .02; });
+let visible = true;
+new IntersectionObserver(es => visible = es[0].isIntersecting).observe(cv);
+function loop() { if (!reduce && visible) step(); requestAnimationFrame(loop); }
+addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 200); });
+resize(); loop();
+
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .1 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+if (location.hash === '#test') document.body.classList.add('test');
 </script>
 </body>
 </html>
